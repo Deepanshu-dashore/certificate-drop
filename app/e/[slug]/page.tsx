@@ -6,7 +6,7 @@ import dbConnect from "@/lib/db";
 import { Event, User } from "@/lib/models";
 import { Award, Calendar, Home } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { resolveTemplateUrl } from "@/lib/utils/geturl";
 import EventPortalClient from "./EventPortalClient";
 
@@ -20,9 +20,8 @@ export default async function EventPortalPage({
   const { slug } = await params;
   const { gid } = await searchParams;
 
-  await dbConnect();
-
-  // Find the event and ensure it is published
+  const gidParam = typeof gid === "string" && gid.trim() ? gid.trim() : "official";
+  redirect(`/certificate/${gidParam}/${slug}`);
   const eventData = await Event.findOne({ slug, status: "published" });
 
   if (!eventData) {

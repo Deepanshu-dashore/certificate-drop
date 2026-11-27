@@ -494,7 +494,8 @@ export default function DashboardClient({
                             type="button"
                             onClick={() => {
                               const origin = typeof window !== "undefined" ? window.location.origin : "";
-                              const url = `${origin}/e/${event.slug}${session.gid ? `?gid=${encodeURIComponent(session.gid)}` : ""}`;
+                              const gidPart = session.gid ? encodeURIComponent(session.gid) : "official";
+                              const url = `${origin}/certificate/${gidPart}/${event.slug}`;
                               setQrModalData({
                                 isOpen: true,
                                 title: event.title,
@@ -508,7 +509,7 @@ export default function DashboardClient({
                             QR Code
                           </button>
                           <Link
-                            href={`/e/${event.slug}${session.gid ? `?gid=${encodeURIComponent(session.gid)}` : ""}`}
+                            href={`/certificate/${session.gid ? encodeURIComponent(session.gid) : "official"}/${event.slug}`}
                             target="_blank"
                             className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400 font-medium"
                           >

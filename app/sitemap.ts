@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .lean();
 
     const eventRoutes: MetadataRoute.Sitemap = publishedEvents.map((event: any) => ({
-      url: `${baseUrl}/e/${event.slug}`,
+      url: `${baseUrl}/certificate/official/${event.slug}`,
       lastModified: event.updatedAt || new Date(),
       changeFrequency: "weekly",
       priority: 0.7,

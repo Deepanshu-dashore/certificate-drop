@@ -635,10 +635,11 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
   };
 
   const getPublicEventUrl = () => {
+    const gidPart = organizerGid ? encodeURIComponent(organizerGid) : "official";
     if (typeof window !== "undefined") {
-      return `${window.location.protocol}//${window.location.host}/e/${event.slug}${organizerGid ? `?gid=${encodeURIComponent(organizerGid)}` : ""}`;
+      return `${window.location.protocol}//${window.location.host}/certificate/${gidPart}/${event.slug}`;
     }
-    return `/e/${event.slug}${organizerGid ? `?gid=${encodeURIComponent(organizerGid)}` : ""}`;
+    return `/certificate/${gidPart}/${event.slug}`;
   };
 
   // Filter participants list by search query
@@ -1805,7 +1806,7 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
                           Generate QR Code
                         </button>
                         <Link
-                          href={`/e/${event.slug}${organizerGid ? `?gid=${encodeURIComponent(organizerGid)}` : ""}`}
+                          href={`/certificate/${organizerGid ? encodeURIComponent(organizerGid) : "official"}/${event.slug}`}
                           target="_blank"
                           className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
                         >

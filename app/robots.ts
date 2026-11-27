@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/about", "/verify", "/verify/*", "/e/*", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/about", "/verify", "/verify/*", "/certificate/*", "/e/*", "/llms.txt", "/llms-full.txt"],
         disallow: ["/api/", "/dashboard/", "/login"],
       },
       // Explicit rules welcoming AI discovery engines (ChatGPT, Google Gemini, Claude, Perplexity)
@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "PerplexityBot",
           "Applebot-Extended",
         ],
-        allow: ["/", "/about", "/verify", "/verify/*", "/e/*", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/about", "/verify", "/verify/*", "/certificate/*", "/e/*", "/llms.txt", "/llms-full.txt"],
         disallow: ["/api/", "/dashboard/"],
       },
     ],

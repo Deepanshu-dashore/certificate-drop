@@ -13,7 +13,8 @@ export async function POST(req: NextRequest) {
     await dbConnect();
     const body = await req.json();
     const { gid, googleAmbassadorGid } = body;
-    const finalGid = (gid || googleAmbassadorGid || "").trim();
+    const rawGid = (gid || googleAmbassadorGid || "").trim();
+    const finalGid = rawGid.length > 0 ? rawGid : undefined;
 
     const user = await User.findById(session.userId);
     if (!user) {
@@ -21,16 +22,20 @@ export async function POST(req: NextRequest) {
     }
 
     if (finalGid && finalGid !== user.gid) {
-      const gidExists = await User.findOne({ gid: finalGid });
+      const gidExists = await User.findOne({ gid: finalGid, _id: { $ne: user._id } });
       if (gidExists) {
         return NextResponse.json(
-          { error: "This Google Ambassador GID is already registered by another user." },
+          { error: `The Ambassador GID "${finalGid}" is already registered by another organizer.` },
           { status: 400 }
         );
       }
     }
 
-    user.gid = finalGid;
+    if (finalGid) {
+      user.gid = finalGid;
+    } else {
+      user.gid = undefined;
+    }
     await user.save();
 
     // Re-set session with updated GID
@@ -45,10 +50,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: "Profile updated successfully",
-      gid: user.gid,
+      gid: user.gid || "",
     });
   } catch (error: any) {
     console.error("Profile API error:", error);
+    if (error.code === 11000) {
+      return NextResponse.json(
+        { error: "This Google Ambassador GID is already registered by another organizer." },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
       { error: "Internal Server Error: " + error.message },
       { status: 500 }

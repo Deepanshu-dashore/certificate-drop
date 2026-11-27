@@ -7,64 +7,99 @@ export async function POST(req: NextRequest) {
   try {
     await dbConnect();
     const body = await req.json();
-    const { email, name, password, gid, googleAmbassadorGid, isDemo } = body;
-    const finalGid = (gid || googleAmbassadorGid || "").trim();
+    const { email, name, password, gid, googleAmbassadorGid, isDemo, isRegisterMode } = body;
 
     let user;
 
     if (isDemo) {
-      // Create or get demo user
       user = await getOrCreateDemoUser();
     } else {
       if (!email || !password) {
         return NextResponse.json(
-          { error: "Email and Password are required" },
+          { error: "Email and Password are required." },
           { status: 400 }
         );
       }
 
+      const cleanEmail = email.trim().toLowerCase();
+      const rawGid = (gid || googleAmbassadorGid || "").trim();
+      const finalGid = rawGid.length > 0 ? rawGid : undefined;
       const hashedPassword = hashPassword(password);
 
-      // Check if user exists or create
-      user = await User.findOne({ email });
-      if (!user) {
-        if (!name) {
+      // Check if user already exists
+      const existingUser = await User.findOne({ email: cleanEmail });
+
+      if (isRegisterMode) {
+        // --- SIGN UP / REGISTRATION FLOW ---
+        if (existingUser) {
           return NextResponse.json(
-            { error: "Name is required to register a new profile" },
+            { error: "An account with this email already exists. Please sign in instead." },
+            { status: 409 }
+          );
+        }
+
+        if (!name || !name.trim()) {
+          return NextResponse.json(
+            { error: "Full Name is required to create a new ambassador profile." },
             { status: 400 }
           );
         }
 
+        if (password.length < 6) {
+          return NextResponse.json(
+            { error: "Password must be at least 6 characters long." },
+            { status: 400 }
+          );
+        }
+
+        // If GID is provided, check if it's already used by someone else
         if (finalGid) {
           const gidExists = await User.findOne({ gid: finalGid });
           if (gidExists) {
             return NextResponse.json(
-              { error: "This Google Ambassador GID is already registered by another user." },
+              { error: `The Ambassador GID "${finalGid}" is already registered by another organizer.` },
               { status: 400 }
             );
           }
         }
 
-        user = await User.create({
-          name,
-          email,
+        const newUserData: any = {
+          name: name.trim(),
+          email: cleanEmail,
           password: hashedPassword,
-          avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
-          gid: finalGid,
-        });
+          avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name.trim())}`,
+        };
+
+        // Only attach gid if non-empty so MongoDB sparse index skips undefined
+        if (finalGid) {
+          newUserData.gid = finalGid;
+        }
+
+        user = await User.create(newUserData);
       } else {
-        if (user.password !== hashedPassword) {
+        // --- SIGN IN FLOW ---
+        if (!existingUser) {
           return NextResponse.json(
-            { error: "Incorrect password. Please try again." },
+            { error: "No account found with this email. Please check your spelling or switch to Sign Up." },
+            { status: 404 }
+          );
+        }
+
+        if (existingUser.password !== hashedPassword) {
+          return NextResponse.json(
+            { error: "Incorrect password. Please verify your credentials and try again." },
             { status: 401 }
           );
         }
 
+        user = existingUser;
+
+        // If user logs in and also submitted a new GID
         if (finalGid && finalGid !== user.gid) {
-          const gidExists = await User.findOne({ gid: finalGid });
+          const gidExists = await User.findOne({ gid: finalGid, _id: { $ne: user._id } });
           if (gidExists) {
             return NextResponse.json(
-              { error: "This Google Ambassador GID is already registered by another user." },
+              { error: `The Ambassador GID "${finalGid}" is already registered by another organizer.` },
               { status: 400 }
             );
           }
@@ -95,6 +130,20 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("Login API error:", error);
+    if (error.code === 11000) {
+      if (error.keyPattern?.gid) {
+        return NextResponse.json(
+          { error: "This Ambassador GID is already in use by another organizer." },
+          { status: 400 }
+        );
+      }
+      if (error.keyPattern?.email) {
+        return NextResponse.json(
+          { error: "An account with this email already exists." },
+          { status: 400 }
+        );
+      }
+    }
     return NextResponse.json(
       { error: "Internal Server Error: " + error.message },
       { status: 500 }
