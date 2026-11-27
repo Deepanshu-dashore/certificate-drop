@@ -118,6 +118,10 @@ export default function CertificatePortalClient({
     const lower = fontSetting.toLowerCase();
     if (lower.includes("cinzel")) return "font-cinzel";
     if (lower.includes("cormorant") || lower.includes("garamond")) return "font-cormorant";
+    if (lower.includes("playfair")) return "font-playfair";
+    if (lower.includes("lora") || lower.includes("baskerville")) return "font-lora";
+    if (lower.includes("montserrat")) return "font-montserrat";
+    if (lower.includes("lato")) return "font-lato";
     if (lower.includes("inter")) return "font-inter";
     if (fontSetting.startsWith("Times")) return "font-cormorant";
     if (fontSetting.startsWith("Courier")) return "font-mono";
@@ -126,7 +130,9 @@ export default function CertificatePortalClient({
 
   const getCssFontWeight = (fontSetting?: string) => {
     if (!fontSetting) return "font-normal";
-    if (fontSetting.endsWith("Bold")) return "font-bold";
+    const lower = fontSetting.toLowerCase();
+    if (lower.includes("bold") || lower.includes("600") || lower.includes("700")) return "font-bold";
+    if (lower.includes("medium") || lower.includes("500") || lower.includes("semibold")) return "font-semibold";
     return "font-normal";
   };
 

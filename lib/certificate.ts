@@ -118,13 +118,29 @@ export async function generateCertificatePdf(
     // Select font family and weight
     let font = isBoldDefault ? helveticaBoldFont : helveticaFont;
     const fontSetting = config.font || (isBoldDefault ? "Helvetica-Bold" : "Helvetica");
+    const lower = fontSetting.toLowerCase();
+    const isBold = isBoldDefault || lower.includes("bold") || lower.includes("600") || lower.includes("700") || lower.includes("semibold");
 
-    if (fontSetting === "Helvetica") font = helveticaFont;
-    else if (fontSetting === "Helvetica-Bold") font = helveticaBoldFont;
-    else if (fontSetting === "Times-Roman") font = timesRomanFont;
-    else if (fontSetting === "Times-Bold") font = timesRomanBoldFont;
-    else if (fontSetting === "Courier") font = courierFont;
-    else if (fontSetting === "Courier-Bold") font = courierBoldFont;
+    // Serif fonts (Cormorant Garamond, Playfair Display, Lora, EB Garamond, Libre Baskerville, Cinzel, Times Roman)
+    if (
+      lower.includes("cormorant") ||
+      lower.includes("garamond") ||
+      lower.includes("playfair") ||
+      lower.includes("lora") ||
+      lower.includes("baskerville") ||
+      lower.includes("cinzel") ||
+      lower.includes("times")
+    ) {
+      font = isBold ? timesRomanBoldFont : timesRomanFont;
+    }
+    // Monospace fonts (Courier)
+    else if (lower.includes("courier") || lower.includes("mono")) {
+      font = isBold ? courierBoldFont : courierFont;
+    }
+    // Clean Sans-Serif fonts (Inter, Montserrat, Lato, Helvetica)
+    else {
+      font = isBold ? helveticaBoldFont : helveticaFont;
+    }
 
     // Y-conversion: pdf_y = page_height - html_y - fontSize (to account for baseline difference roughly)
     const pdfY = height - config.y - config.fontSize;

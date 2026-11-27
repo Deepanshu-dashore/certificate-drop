@@ -653,15 +653,25 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
 
   // Helpers to map custom font family and weight dynamically in layout CSS
   const getCssFontFamily = (fontSetting?: string) => {
-    if (!fontSetting) return "";
-    if (fontSetting.startsWith("Times")) return "font-serif";
+    if (!fontSetting) return "font-sans";
+    const lower = fontSetting.toLowerCase();
+    if (lower.includes("cinzel")) return "font-cinzel";
+    if (lower.includes("cormorant") || lower.includes("garamond")) return "font-cormorant";
+    if (lower.includes("playfair")) return "font-playfair";
+    if (lower.includes("lora") || lower.includes("baskerville")) return "font-lora";
+    if (lower.includes("montserrat")) return "font-montserrat";
+    if (lower.includes("lato")) return "font-lato";
+    if (lower.includes("inter")) return "font-inter";
+    if (fontSetting.startsWith("Times")) return "font-cormorant";
     if (fontSetting.startsWith("Courier")) return "font-mono";
     return "font-sans";
   };
 
   const getCssFontWeight = (fontSetting?: string) => {
-    if (!fontSetting) return "";
-    if (fontSetting.endsWith("Bold")) return "font-bold";
+    if (!fontSetting) return "font-normal";
+    const lower = fontSetting.toLowerCase();
+    if (lower.includes("bold") || lower.includes("600") || lower.includes("700")) return "font-bold";
+    if (lower.includes("medium") || lower.includes("500") || lower.includes("semibold")) return "font-semibold";
     return "font-normal";
   };
 
@@ -1237,7 +1247,7 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
                             Font Family
                           </label>
                           <select
-                            value={(settings as any)[activeField].font || (activeField === "name" || activeField === "event" ? "Helvetica-Bold" : "Helvetica")}
+                            value={(settings as any)[activeField].font || (activeField === "name" ? "Cormorant-Garamond-Bold" : activeField === "date" || activeField === "certificateId" ? "Inter" : "Helvetica-Bold")}
                             onChange={(e) =>
                               handleCoordinateChange(
                                 activeField,
@@ -1245,14 +1255,42 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
                                 e.target.value
                               )
                             }
-                            className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                            className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 font-medium"
                           >
-                            <option value="Helvetica">Helvetica (Sans)</option>
-                            <option value="Helvetica-Bold">Helvetica Bold</option>
-                            <option value="Times-Roman">Times (Serif)</option>
-                            <option value="Times-Bold">Times Bold</option>
-                            <option value="Courier">Courier (Mono)</option>
-                            <option value="Courier-Bold">Courier Bold</option>
+                            <optgroup label="Best for Recipient Name (Prestigious Serifs)">
+                              <option value="Cormorant-Garamond-Bold">Cormorant Garamond SemiBold (Recommended)</option>
+                              <option value="Cormorant-Garamond">Cormorant Garamond Regular</option>
+                              <option value="Playfair-Display-Bold">Playfair Display Bold (Corporate)</option>
+                              <option value="Playfair-Display">Playfair Display Regular</option>
+                              <option value="Lora-Bold">Lora SemiBold (Balanced Elegance)</option>
+                              <option value="Lora">Lora Regular</option>
+                              <option value="EB-Garamond-Bold">EB Garamond SemiBold (Academic)</option>
+                              <option value="EB-Garamond">EB Garamond Regular</option>
+                              <option value="Libre-Baskerville">Libre Baskerville (Formal Authority)</option>
+                            </optgroup>
+
+                            <optgroup label="Best for Dates, IDs & Details (Clean Sans-Serifs)">
+                              <option value="Inter">Inter Regular 400 (Recommended for Dates & IDs)</option>
+                              <option value="Inter-Bold">Inter Medium / Bold 600</option>
+                              <option value="Montserrat-Bold">Montserrat SemiBold (Headings & Labels)</option>
+                              <option value="Montserrat">Montserrat Regular</option>
+                              <option value="Lato-Bold">Lato SemiBold (Supporting Text)</option>
+                              <option value="Lato">Lato Regular</option>
+                            </optgroup>
+
+                            <optgroup label="Certificate Headings (Roman Monumental)">
+                              <option value="Cinzel-Bold">Cinzel SemiBold (All-Caps Inscription)</option>
+                              <option value="Cinzel">Cinzel Regular</option>
+                            </optgroup>
+
+                            <optgroup label="Standard PDF-14 Fonts">
+                              <option value="Helvetica">Helvetica (Standard Sans)</option>
+                              <option value="Helvetica-Bold">Helvetica Bold</option>
+                              <option value="Times-Roman">Times Roman (Standard Serif)</option>
+                              <option value="Times-Bold">Times Bold</option>
+                              <option value="Courier">Courier (Monospace)</option>
+                              <option value="Courier-Bold">Courier Bold</option>
+                            </optgroup>
                           </select>
                         </div>
                       </div>
