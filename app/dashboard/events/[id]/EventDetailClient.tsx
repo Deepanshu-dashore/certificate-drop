@@ -11,6 +11,7 @@ import {
   Info,
   Layout,
   Plus,
+  QrCode,
   RefreshCw,
   Search,
   Settings,
@@ -24,6 +25,7 @@ import { getUrls } from "@/lib/utils/geturl";
 import { useRouter } from "next/navigation";
 import Papa from "papaparse";
 import { useEffect, useRef, useState } from "react";
+import EventQrModal from "@/app/components/EventQrModal";
 
 interface PlaceholderConfig {
   x: number;
@@ -106,6 +108,7 @@ export default function EventDetailClient({
   const [date, setDate] = useState(event.date ? event.date.substring(0, 10) : "");
   const [status, setStatus] = useState(event.status);
   const [certificateIdSource, setCertificateIdSource] = useState((event as any).certificateIdSource || "code");
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
   // Manual Participant Form State
   const [manualName, setManualName] = useState("");
@@ -1724,8 +1727,17 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
                             className="w-full bg-transparent text-xs font-mono text-slate-700 dark:text-zinc-300 focus:outline-none select-all truncate"
                           />
                           <button
+                            type="button"
+                            onClick={() => setIsQrModalOpen(true)}
+                            className="p-1.5 hover:bg-slate-100 rounded-lg text-blue-600 dark:hover:bg-zinc-800 dark:text-blue-400 transition-colors cursor-pointer"
+                            title="Generate event QR code"
+                          >
+                            <QrCode className="h-4 w-4" />
+                          </button>
+                          <button
                             onClick={() => copyToClipboard(getPublicEventUrl())}
                             className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 dark:hover:bg-zinc-800 dark:text-zinc-400 transition-colors"
+                            title="Copy link"
                           >
                             <Copy className="h-4 w-4" />
                           </button>
@@ -1783,14 +1795,24 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
                         </pre>
                       </div>
 
-                      <Link
-                        href={`/e/${event.slug}${organizerGid ? `?gid=${encodeURIComponent(organizerGid)}` : ""}`}
-                        target="_blank"
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                      >
-                        Visit Event Portal
-                        <ExternalLink className="h-4 w-4" />
-                      </Link>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsQrModalOpen(true)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 cursor-pointer"
+                        >
+                          <QrCode className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                          Generate QR Code
+                        </button>
+                        <Link
+                          href={`/e/${event.slug}${organizerGid ? `?gid=${encodeURIComponent(organizerGid)}` : ""}`}
+                          target="_blank"
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                        >
+                          Visit Portal
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1889,6 +1911,14 @@ Thank you for being a valued Ambassador. We appreciate your contribution and loo
           </div>
         </div>
       )}
+
+      {/* Event QR Code Modal */}
+      <EventQrModal
+        isOpen={isQrModalOpen}
+        onClose={() => setIsQrModalOpen(false)}
+        eventTitle={event.title}
+        url={getPublicEventUrl()}
+      />
     </div>
   );
 }

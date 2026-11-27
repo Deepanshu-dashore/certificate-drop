@@ -9,6 +9,8 @@ import {
   FileText,
   LogOut,
   Plus,
+  QrCode,
+  Share2,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -16,6 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import EventQrModal from "@/app/components/EventQrModal";
 
 interface EventItem {
   id: string;
@@ -64,6 +67,13 @@ export default function DashboardClient({
   const [isSavingGid, setIsSavingGid] = useState(false);
   const [gidSuccess, setGidSuccess] = useState<string | null>(null);
   const [gidError, setGidError] = useState<string | null>(null);
+
+  // Event QR Code Modal State
+  const [qrModalData, setQrModalData] = useState<{ isOpen: boolean; title: string; url: string }>({
+    isOpen: false,
+    title: "",
+    url: "",
+  });
 
   // Change Password States
   const [oldPassword, setOldPassword] = useState("");
@@ -479,14 +489,33 @@ export default function DashboardClient({
                       </span>
 
                       {event.status === "published" && (
-                        <Link
-                          href={`/e/${event.slug}${session.gid ? `?gid=${encodeURIComponent(session.gid)}` : ""}`}
-                          target="_blank"
-                          className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400 font-medium"
-                        >
-                          Public Page
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const origin = typeof window !== "undefined" ? window.location.origin : "";
+                              const url = `${origin}/e/${event.slug}${session.gid ? `?gid=${encodeURIComponent(session.gid)}` : ""}`;
+                              setQrModalData({
+                                isOpen: true,
+                                title: event.title,
+                                url,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                            title="Generate event QR code for slides and posters"
+                          >
+                            <QrCode className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                            QR Code
+                          </button>
+                          <Link
+                            href={`/e/${event.slug}${session.gid ? `?gid=${encodeURIComponent(session.gid)}` : ""}`}
+                            target="_blank"
+                            className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-500 dark:text-blue-400 font-medium"
+                          >
+                            Public Page
+                            <ExternalLink className="h-3 w-3" />
+                          </Link>
+                        </div>
                       )}
                     </div>
 
@@ -602,6 +631,14 @@ export default function DashboardClient({
           </div>
         </div>
       )}
+
+      {/* Event QR Code Share Modal */}
+      <EventQrModal
+        isOpen={qrModalData.isOpen}
+        onClose={() => setQrModalData((prev) => ({ ...prev, isOpen: false }))}
+        eventTitle={qrModalData.title}
+        url={qrModalData.url}
+      />
     </div>
   );
 }
