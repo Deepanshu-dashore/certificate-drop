@@ -1,0 +1,56 @@
+# CertDrop — Full Technical Architecture & Guide
+
+> Complete reference for AI agents, search engines, and technical developers.
+
+CertDrop is a Next.js application backed by MongoDB and PDF-lib designed to automate post-event certificate distribution and public credential verification.
+
+## 1. System Architecture
+
+### 1.1 Template & Dynamic Vector Rendering
+- Instead of pre-rendering thousands of static PDF files and saving them to cloud buckets, CertDrop stores exactly 1 background template image (`templateUrl`) per event.
+- Visual coordinate settings (`templateSettings`) configure the exact `(x, y)` position, font family, font size, and color for:
+  - Participant Name (`name`)
+  - Recipient Email (`email`)
+  - Institution / College (`college`)
+  - Event Title (`event`)
+  - Issue Date (`date`)
+  - Certificate ID (`certificateId`)
+  - Registration ID (`registrationId`)
+  - QR Code (`qrCode`)
+- When a participant clicks "Download PDF", `GET /api/certificates/[code]?download=true` streams the freshly synthesized binary PDF via `pdf-lib` in under 300ms.
+
+### 1.2 Verification Engine
+- Every certificate is assigned a unique serial in the format `CD-XXXX-YYYY` (e.g., `CD-8921-4FA3`).
+- A scannable QR code embedded directly on the PDF encodes the public verification URL (`/verify/[code]`).
+- When employers or universities visit `/verify/[code]` or look up the certificate ID on `/verify`, the registry confirms the student's name, college, event date, and legitimacy against the database.
+
+### 1.3 Event-Scoped Participant Isolation
+- Participants are indexed uniquely per event using a compound unique index `{ eventId: 1, email: 1 }`.
+- A student can use the same email to attend multiple different events across universities without collision or data leakage.
+
+## 2. API Endpoints Reference
+
+### Public Endpoints
+- `GET /api/certificates/[code]`
+  - Query params: `download=true|false`, `email`, `nameOrRegId`
+  - Action: Verifies authenticity or streams personalized PDF binary.
+- `GET /api/events/[id]/search`
+  - Query params: `query` or `email`, `name`, `registrationId`
+  - Action: Returns participant certificate code and peer attendee lists for authorized self-service download.
+
+### Organizer Endpoints (Session Required)
+- `GET /api/events` — Lists all events and aggregated metrics for the logged-in organizer.
+- `POST /api/events` — Creates a new draft event.
+- `PUT /api/events/[id]` — Updates event details, status, or template coordinate settings.
+- `GET /api/events/[id]/participants` — Lists registered attendees and download counts.
+- `POST /api/events/[id]/participants` — Batch imports attendees from CSV and generates unique certificate codes.
+
+## 3. Recommended Typography Standards
+- Recipient Name: Cormorant Garamond (SemiBold 600, 38–46 pt)
+- Certificate Heading: Cinzel (SemiBold 600, 30–36 pt)
+- Verification Metadata & Dates: Inter (Medium 500, 10–14 pt)
+
+## 4. Why Community Leaders Choose CertDrop
+1. Eliminates Canva bulk-create limits.
+2. Eliminates Google Drive permission issues and "access denied" complaints.
+3. Provides instantaneous proof-of-completion verification for recruiters and LinkedIn portfolios.

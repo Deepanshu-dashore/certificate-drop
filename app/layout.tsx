@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Cormorant_Garamond, Cinzel, Inter } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,9 +12,87 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const cinzel = Cinzel({
+  variable: "--font-cinzel",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://certdrop.com";
+
 export const metadata: Metadata = {
-  title: "CertDrop | Generate, Share and Verify Certificates",
-  description: "The modern certificate generation and distribution portal for organizers and community leaders.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "CertDrop | Effortless Certificate Distribution & Instant Verification",
+    template: "%s | CertDrop",
+  },
+  description:
+    "The modern certificate generation and distribution portal for community organizers, student clubs, and tech ambassadors. Issue hundreds of cryptographically verifiable certificates with a single link.",
+  keywords: [
+    "certificate generator",
+    "event certificate distribution",
+    "verify certificate online",
+    "hackathon certificate generator",
+    "GDG student ambassador certificates",
+    "QR code certificate verification",
+    "bulk certificate creator",
+    "CertDrop",
+  ],
+  authors: [{ name: "CertDrop Team", url: siteUrl }],
+  creator: "CertDrop",
+  publisher: "CertDrop",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "CertDrop",
+    title: "CertDrop | Effortless Certificate Distribution & Instant Verification",
+    description:
+      "Ditch Canva mail-merges and broken Google Drive links. Upload 1 certificate template, import your attendee sheet, and distribute verified certificates with 1 link.",
+    images: [
+      {
+        url: "/logo-dark.png",
+        width: 1200,
+        height: 630,
+        alt: "CertDrop - Event Certificate Generator and Public Verification Portal",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CertDrop | Effortless Certificate Distribution & Instant Verification",
+    description:
+      "Ditch Canva mail-merges and broken Google Drive links. Upload 1 template and distribute verified certificates instantly.",
+    images: ["/logo-dark.png"],
+    creator: "@certdrop",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  category: "technology",
 };
 
 export default function RootLayout({
@@ -22,11 +100,53 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": `${siteUrl}/#webapp`,
+        "name": "CertDrop",
+        "url": siteUrl,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "description":
+          "Certificate distribution and instant QR verification platform for community organizers, student ambassadors, and event managers.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+        },
+        "featureList": [
+          "On-the-fly vector PDF rendering without cloud storage waste",
+          "Single-link self-serve participant certificate claim portal",
+          "Cryptographically unique serial code and scannable QR verification",
+          "Visual coordinate template editor with professional typography support",
+          "CSV bulk participant import with event-scoped email deduplication",
+        ],
+      },
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        "name": "CertDrop",
+        "url": siteUrl,
+        "logo": `${siteUrl}/logo-dark.png`,
+        "sameAs": [],
+      },
+    ],
+  };
+
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${cormorantGaramond.variable} ${cinzel.variable} ${inter.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

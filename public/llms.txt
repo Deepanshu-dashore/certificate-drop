@@ -1,0 +1,29 @@
+# CertDrop
+
+> The modern certificate distribution & instant verification portal for community organizers, student clubs, and tech ambassadors.
+
+CertDrop simplifies post-event certificate distribution: organizers upload 1 base certificate design template (PNG/JPG) and an attendee CSV. Rather than generating and storing hundreds of separate PDFs, CertDrop provides a single public portal link where attendees search for their details and download dynamically generated, cryptographically verifiable PDF certificates on the fly.
+
+## Key Capabilities
+
+- **Zero Cloud Storage Waste**: Vector PDF documents are rendered on the fly upon participant download. Only 1 background template image is saved.
+- **Self-Serve Participant Claim Portal**: Organizers share a single public link (`/e/[event-slug]`). Participants enter their email or name to preview and download their credential.
+- **Instant Tamper-Proof Verification**: Every certificate carries a unique serial code (`CD-XXXX-XXXX`) and scannable QR code directing to the public verification registry (`/verify/[code]`).
+- **Google Developer Ambassador Integration**: Native support for Ambassador GID and registration tracking.
+- **Professional Typography**: Built-in support for prestigious serif typography (Cormorant Garamond, Cinzel) and clean technical sans-serifs (Inter).
+
+## Public Endpoints & URLs
+
+- `https://certdrop.com/` — Homepage, overview, and organizer access.
+- `https://certdrop.com/about` — Mission, engineering philosophy, and FAQ.
+- `https://certdrop.com/verify` — Public registry to verify any certificate serial code or QR scan.
+- `https://certdrop.com/verify/[code]` — Direct verification of a specific certificate code.
+- `https://certdrop.com/e/[slug]` — Self-service event attendee certificate search and download portal.
+- `https://certdrop.com/llms-full.txt` — Full technical documentation for AI engines.
+
+## Ideal For
+
+- Google Developer Groups (GDG) and Student Ambassadors
+- University tech clubs and hackathon organizing committees
+- Technical workshops, bootcamps, and developer conferences
+- Community leaders looking to eliminate Canva mail-merges and Google Drive sharing issues

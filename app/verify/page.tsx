@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Download, Home, Search, Share2, ShieldChec
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getUrls } from "@/lib/utils/geturl";
+import VerifyIllustration from "@/app/components/VerifyIllustration";
 
 function VerifyContent() {
   const searchParams = useSearchParams();
@@ -125,8 +126,12 @@ function VerifyContent() {
   };
 
   const getCssFontFamily = (fontSetting?: string) => {
-    if (!fontSetting) return "";
-    if (fontSetting.startsWith("Times")) return "font-serif";
+    if (!fontSetting) return "font-sans";
+    const lower = fontSetting.toLowerCase();
+    if (lower.includes("cinzel")) return "font-cinzel";
+    if (lower.includes("cormorant") || lower.includes("garamond")) return "font-cormorant";
+    if (lower.includes("inter")) return "font-inter";
+    if (fontSetting.startsWith("Times")) return "font-cormorant";
     if (fontSetting.startsWith("Courier")) return "font-mono";
     return "font-sans";
   };
@@ -144,13 +149,15 @@ function VerifyContent() {
       {/* Verify Box */}
       <div className="rounded-2xl bg-white p-8 shadow-sm border border-slate-100 dark:bg-zinc-900 dark:border-zinc-800">
         <div className="flex flex-col items-center justify-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
-            <CheckCircle2 className="h-6 w-6" />
+          {/* Modern Transparent-Background Vector Illustration */}
+          <div className="mb-2 flex justify-center w-full">
+            <VerifyIllustration className="w-full max-w-[320px] sm:max-w-[380px] h-auto drop-shadow-xs" />
           </div>
-          <h2 className="mt-6 text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Verify Certificate Authenticity
           </h2>
-          <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400 max-w-lg">
             Enter the certificate details below to verify cryptographic status and unlock downloading/previewing.
           </p>
         </div>
@@ -188,12 +195,12 @@ function VerifyContent() {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
-                Name or GID of Ambassador
+                GID of Ambassador
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. John Doe or REG-1234"
+                placeholder="e.g. GID-98765 or REG-1234"
                 value={nameOrRegId}
                 onChange={(e) => handleInputChange("nameOrRegId", e.target.value)}
                 className="block w-full rounded-xl border border-slate-200 bg-white py-3 px-4 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"

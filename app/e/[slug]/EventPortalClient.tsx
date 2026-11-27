@@ -185,8 +185,12 @@ export default function EventPortalClient({ event, ambassadorName }: EventPortal
   };
 
   const getCssFontFamily = (fontSetting?: string) => {
-    if (!fontSetting) return "";
-    if (fontSetting.startsWith("Times")) return "font-serif";
+    if (!fontSetting) return "font-sans";
+    const lower = fontSetting.toLowerCase();
+    if (lower.includes("cinzel")) return "font-cinzel";
+    if (lower.includes("cormorant") || lower.includes("garamond")) return "font-cormorant";
+    if (lower.includes("inter")) return "font-inter";
+    if (fontSetting.startsWith("Times")) return "font-cormorant";
     if (fontSetting.startsWith("Courier")) return "font-mono";
     return "font-sans";
   };
